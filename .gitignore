@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Editor directories and files
+.vscode/
+*.local
+.DS_Store
+
+# Verification scripts
+verification_*.js
+verify_start.js

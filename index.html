@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>古代人生 - 中国古代生活模拟器</title>
+  <meta name="description" content="体验中国古代生活，随机投胎、选择职业、经营家业。水彩风格的古风模拟游戏。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+  <script>
+    window.onerror = function (msg, url, line, col, error) {
+      // Ignore ResizeObserver loop limit exceeded
+      if (msg && msg.includes('ResizeObserver loop limit exceeded')) return;
+      alert("全局错误捕获:\nMsg: " + msg + "\nLine: " + line + "\nCol: " + col + "\nError: " + (error ? error.stack : 'N/A'));
+    };
+    window.addEventListener('unhandledrejection', function (event) {
+      alert("未处理的Promise拒绝:\n" + event.reason);
+    });
+  </script>
+</head>
+
+<body>
+  <div id="app">
+    <!-- ======= Title Screen ======= -->
+    <div id="title-screen" class="screen active">
+      <div class="title-container">
+        <div class="title-deco">❀</div>
+        <h1 class="game-title">古代人生</h1>
+        <p class="game-subtitle">中国古代生活模拟器</p>
+        <div class="title-deco">❀</div>
+        <button id="btn-start" class="btn btn-primary btn-lg">开始人生</button>
+        <button id="btn-load" class="btn btn-outline btn-lg" style="display:none;margin-top:0.5rem;">📂 读取存档</button>
+        <p class="title-hint">随机投胎 · 选择职业 · 经营家业 · 传承后代</p>
+      </div>
+    </div>
+
+    <!-- ======= Birth Screen ======= -->
+    <div id="birth-screen" class="screen">
+      <div class="birth-container">
+        <div class="scroll-panel">
+          <h2 class="scroll-title">🌅 降生</h2>
+          <div id="birth-info"></div>
+          <button id="btn-start-life" class="btn btn-primary">开始人生旅途</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= Input Modal ======= -->
+    <div id="input-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">输入</h3>
+          <button class="btn-close" id="btn-close-input">×</button>
+        </div>
+        <div class="modal-body">
+          <p id="input-label" style="margin-bottom:0.8rem;"></p>
+          <input type="number" id="input-value" class="form-control"
+            style="width:100%;padding:0.5rem;font-size:1rem;margin-bottom:1rem;">
+          <div style="text-align:right;">
+            <button class="btn btn-outline" id="btn-cancel-input">取消</button>
+            <button class="btn btn-primary" id="btn-confirm-input">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= Main Game Screen ======= -->
+    <div id="game-screen" class="screen">
+      <!-- Top Header Bar -->
+      <header class="game-header">
+        <div class="header-left">
+          <span class="header-dynasty" id="header-dynasty"></span>
+        </div>
+        <div class="header-center">
+          <button id="btn-next-year" class="btn btn-primary btn-action">下一年 ▶</button>
+        </div>
+        <div class="header-right">
+          <button id="btn-achievement" class="btn btn-outline btn-sm"
+            style="font-size:0.75rem;padding:0.2rem 0.5rem;margin-right:0.3rem;">🏆</button>
+          <button id="btn-save" class="btn btn-outline btn-sm"
+            style="font-size:0.75rem;padding:0.2rem 0.5rem;margin-right:0.3rem;">💾</button>
+          <span class="header-score">💰 <span id="header-money">0</span>两</span>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="game-body">
+        <!-- Left: Character Portrait Card -->
+        <aside class="portrait-card" id="portrait-card">
+          <div class="portrait-frame" id="portrait-frame">
+            <div class="portrait-avatar" id="portrait-avatar">👦</div>
+            <div class="portrait-outfit" id="portrait-outfit"></div>
+          </div>
+          <div class="portrait-name" id="portrait-name"></div>
+          <div class="portrait-info" id="portrait-info"></div>
+          <div class="portrait-title" id="portrait-title"></div>
+          <div class="portrait-age">
+            <span class="age-num" id="portrait-age">0</span>
+            <span class="age-unit">岁</span>
+          </div>
+          <div class="quick-stats" id="quick-stats"></div>
+        </aside>
+
+        <!-- Center: Tab Content -->
+        <main class="content-area" id="content-area">
+          <!-- 默认显示事件Tab -->
+          <div id="tab-events" class="tab-panel active">
+            <div class="event-log" id="event-log"></div>
+            <div id="event-choices" class="event-choices"></div>
+          </div>
+          <div id="tab-career" class="tab-panel"></div>
+          <div id="tab-property" class="tab-panel"></div>
+          <div id="tab-family" class="tab-panel"></div>
+          <div id="tab-health" class="tab-panel"></div>
+          <div id="tab-social" class="tab-panel"></div>
+          <div id="tab-games" class="tab-panel"></div>
+          <div id="tab-spending" class="tab-panel"></div>
+        </main>
+      </div>
+
+      <!-- Bottom Tab Bar -->
+      <nav class="tab-bar" id="tab-bar">
+        <button class="tab-btn active" data-tab="events">
+          <span class="tab-icon">📜</span><span class="tab-label">经历</span>
+        </button>
+        <button class="tab-btn" data-tab="career">
+          <span class="tab-icon">💼</span><span class="tab-label">职业</span>
+        </button>
+        <button class="tab-btn" data-tab="property">
+          <span class="tab-icon">💰</span><span class="tab-label">财产</span>
+        </button>
+        <button class="tab-btn" data-tab="family">
+          <span class="tab-icon">👨‍👩‍👧‍👦</span><span class="tab-label">家庭</span>
+        </button>
+        <button class="tab-btn" data-tab="health">
+          <span class="tab-icon">❤️</span><span class="tab-label">健康</span>
+        </button>
+        <button class="tab-btn" data-tab="social">
+          <span class="tab-icon">🤝</span><span class="tab-label">社交</span>
+        </button>
+        <button class="tab-btn" data-tab="games">
+          <span class="tab-icon">🎮</span><span class="tab-label">游戏</span>
+        </button>
+        <button class="tab-btn" data-tab="spending">
+          <span class="tab-icon">🛒</span><span class="tab-label">花销</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ======= Death Screen ======= -->
+    <div id="death-screen" class="screen">
+      <div class="death-container">
+        <div class="scroll-panel">
+          <h2 class="scroll-title">⚰️ 人生落幕</h2>
+          <div id="death-summary"></div>
+          <div id="death-actions" class="death-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= Career Choice Modal ======= -->
+    <div id="career-modal" class="modal">
+      <div class="modal-content">
+        <h2 class="modal-title">💼 选择职业</h2>
+        <div id="career-choices"></div>
+      </div>
+    </div>
+
+    <!-- ======= Marriage Modal ======= -->
+    <div id="marriage-modal" class="modal">
+      <div class="modal-content">
+        <h2 class="modal-title">💕 婚姻</h2>
+        <div id="marriage-content"></div>
+      </div>
+    </div>
+
+    <!-- ======= Minigame Modal ======= -->
+    <div id="minigame-modal" class="modal">
+      <div class="modal-content">
+        <button id="btn-close-modal" class="modal-close">✕</button>
+        <div id="minigame-content"></div>
+      </div>
+    </div>
+
+    <!-- ======= Save Slot Modal ======= -->
+    <div id="save-modal" class="modal">
+      <div class="modal-content">
+        <button id="btn-close-save" class="modal-close">✕</button>
+        <h2 class="modal-title">💾 存档 / 📂 读档</h2>
+        <div id="save-slots" class="save-slots-container"></div>
+      </div>
+    </div>
+
+    <!-- ======= Matchmaking Modal ======= -->
+    <div id="matchmaking-modal" class="modal">
+      <div class="modal-content">
+        <button id="btn-close-matchmaking" class="modal-close">✕</button>
+        <h2 class="modal-title">💞 为子女说媒</h2>
+        <div id="matchmaking-candidates" class="candidate-grid"></div>
+      </div>
+    </div>
+
+    <!-- ======= Achievement Modal ======= -->
+    <div id="achievement-modal" class="modal">
+      <div class="modal-content">
+        <button id="btn-close-achievement" class="modal-close">✕</button>
+        <h2 class="modal-title">🏆 人生成就</h2>
+        <div id="achievement-list" class="achievement-grid"></div>
+      </div>
+    </div>
+
+    <!-- ======= Child Training Modal ======= -->
+    <div id="training-modal" class="modal">
+      <div class="modal-content">
+        <button id="btn-close-training" class="modal-close">✕</button>
+        <h2 class="modal-title">📖 培养子女</h2>
+        <div id="training-options" class="training-grid"></div>
+      </div>
+    </div>
+
+    <!-- ======= Toast Notification ======= -->
+    <div id="toast" class="toast"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
