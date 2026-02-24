@@ -282,7 +282,8 @@ function updatePortrait() {
   const idx = c.avatarIndex ? c.avatarIndex[beauty] : 1;
   const imgName = `avatar_${gender}_${beauty}_${idx}.png`;
   const emoji = c.getAvatar();
-  avatarEl.innerHTML = `<img src="/avatars/${imgName}" class="avatar-img" alt="${emoji}" onerror="this.style.display='none'; this.parentNode.textContent='${emoji}'">`;
+  const basePath = import.meta.env.BASE_URL || '/';
+  avatarEl.innerHTML = `<img src="${basePath}avatars/${imgName}" class="avatar-img" alt="${emoji}" onerror="this.style.display='none'; if(this.parentNode) this.parentNode.textContent='${emoji}'">`;
 
   // ★ 皇家背景头像框加金边
   const frameEl = $('#portrait-frame');
